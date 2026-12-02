@@ -177,6 +177,9 @@ General Public License 3.0 (`voxaboxen_changes/LICENSE`). Changes:
 - `training/params.py`, `training/train.py`: option `--grad-accum K`. The loss of a batch is
   divided by K, gradients are reset before every K-th batch of an epoch and the optimizer steps
   after every K-th batch.
+- `training/train.py`: with early stopping, the weights of an epoch are saved only when its validation F1 is
+  the highest so far. The original code saved the weights of every epoch under the same name, so that the
+  weights of the last epoch replaced the best ones.
 - `data/data.py`: the environment variable `VOXABOXEN_EVAL_WORKERS` sets the number of loading
   processes of the per-file loaders used for evaluation and inference.
 - `inference/inference.py`: the combination of forward and backward predictions is called with
