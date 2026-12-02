@@ -135,7 +135,7 @@ The test list holds all 11,085 test chunks unchanged, one file per chunk.
 |---|---|
 | encoder | BirdAVES (`--encoder-type=aves`), frozen during the first 3 epochs |
 | directions | forward and backward (`--bidirectional`) |
-| epochs | 50, no early stopping, weights of the last epoch |
+| epochs | 50, validated after every epoch from the ninth on; weights of the epoch with the highest validation F1 |
 | batch | 16 clips, gradients accumulated over 2 batches (`--batch-size=16 --grad-accum=2`) |
 | learning rate | 5e-5, cosine schedule (Voxaboxen default) |
 | clips | 10 s every 5 s; identification model: 1 s every 0.5 s |

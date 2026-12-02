@@ -5,7 +5,7 @@
 `--model` is detection, taxon or identification. The Voxaboxen checkout sets up a project in
 models/voxaboxen/<model>_<size>/ and trains the run models/voxaboxen/<model>_<size>/run/:
 
-    run/final-model.pt     weights after the last epoch
+    run/final-model.pt     weights of the epoch with the highest validation F1
     run/params.yaml        all settings
     run/outputs/           predictions for the validation and test files, combined from the
                            forward and backward passes at the threshold chosen on validation
@@ -19,8 +19,9 @@ import sys
 from benchmark import config
 from systems.voxaboxen import files
 
-# 50 epochs without early stopping; batches of 16 clips with gradients accumulated over two
-# batches; BirdAVES encoder, frozen for the first three epochs (Voxaboxen default); seed 0.
+# 50 epochs, validated after every epoch from the ninth on; the weights of the epoch with the highest
+# validation F1 are kept. Batches of 16 clips with gradients accumulated over two batches; BirdAVES
+# encoder, frozen for the first three epochs (Voxaboxen default); seed 0.
 TRAINING_ARGUMENTS = [
     "--n-epochs=50",
     "--batch-size=16",
@@ -29,6 +30,8 @@ TRAINING_ARGUMENTS = [
     "--bidirectional",
     "--encoder-type=aves",
     "--num-workers=4",
+    "--val-during-training",
+    "--early-stopping",
 ]
 # The identification clips are 3 s long: clips of 1 s every 0.5 s instead of 10 s every 5 s.
 IDENTIFICATION_ARGUMENTS = ["--clip-duration=1.0", "--clip-hop=0.5"]
@@ -49,9 +52,6 @@ def main():
     parser.add_argument("--voxaboxen", required=True, help="Voxaboxen checkout with the changes")
     parser.add_argument("--model", required=True, choices=files.MODELS)
     parser.add_argument("--size", type=int, required=True, choices=config.SIZES)
-    parser.add_argument("--select-on-validation", action="store_true",
-                        help="validate after every epoch and keep the best weights (Voxaboxen's "
-                             "early stopping), instead of the weights of the last epoch")
     arguments = parser.parse_args()
     config.use_data_root(arguments.data)
 
@@ -65,8 +65,6 @@ def main():
     training_arguments += TRAINING_ARGUMENTS
     if arguments.model == "identification":
         training_arguments += IDENTIFICATION_ARGUMENTS
-    if arguments.select_on_validation:
-        training_arguments += ["--val-during-training", "--early-stopping"]
     with open(project_dir / "train.log", "w") as log:
         setup_arguments = [f"--data-dir={input_dir}", f"--project-dir={project_dir}"]
         run_voxaboxen(arguments.voxaboxen, "project-setup", setup_arguments, log)
