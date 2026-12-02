@@ -13,7 +13,7 @@ needs numpy and scipy, runs in a few seconds, and writes `results.json`.
   onset and offset (s) and the display configuration stored by CallMark (`nfft`, `hopLength`, `samplingRate`,
   frequency range, ...). The true duration and the noise level are encoded in the stimulus file name; every
   stimulus starts 1 s into its file. The 34 stimuli presented to all annotators are scored (1,359 annotations).
-- `data/stimuli/`: the 36 synthetic stimuli as WAV files: harmonic stacks, sine tones and clicks of
+- `data/stimuli/`: the 36 synthetic stimuli as WAV files (44.1 kHz): 27 harmonic stacks and 9 clicks of
   known duration, without noise and with white noise at 5% and 10% of the signal amplitude.
 - `data/noise_ratio.json`: noise-to-signal ratio rho of each stimulus (median RMS amplitude of 10-ms blocks
   divided by their maximum, bounded below by 0.001), used by the noise-aware correction.
